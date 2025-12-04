@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 뉴스 키워드</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Malgun Gothic', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #04ffde80 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .update-time {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        
+        .wordcloud-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        #wordcloud-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .search-section {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .search-title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-button {
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #667eea 0%, #3564ff96 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .search-button:active {
+            transform: translateY(0);
+        }
+        
+        .keywords-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .keyword-tag {
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 14px;
+        }
+        
+        .keyword-tag:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .keyword-tag .word {
+            font-weight: bold;
+        }
+        
+        .keyword-tag .freq {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 3px;
+        }
+        
+        .info-text {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 오늘의 뉴스 키워드 TOP 30</h1>
+        <div class="update-time">업데이트: {{ update_time }} @연합뉴스</div>
+        
+        <!-- 워드클라우드 이미지 -->
+        <div class="wordcloud-section">
+            <img id="wordcloud-image" 
+                 src="{{ url_for('static', filename='wordcloud.png') }}?t={{ update_time }}" 
+                 alt="워드클라우드">
+        </div>
+        
+        <!-- 검색 섹션 -->
+        <div class="search-section">
+            <h2 class="search-title">🔍 키워드 검색</h2>
+            
+            <form class="search-form" action="/search" method="POST">
+                <input type="text" 
+                       name="keyword" 
+                       class="search-input" 
+                       placeholder="검색할 키워드를 입력하세요..." 
+                       required>
+                <button type="submit" class="search-button">검색</button>
+            </form>
+            
+            <div class="info-text">💡 아래 키워드를 클릭하면 자동으로 검색됩니다</div>
+            
+            <!-- 키워드 태그들 -->
+            <div class="keywords-grid">
+                {% for item in keywords %}
+                <div class="keyword-tag" onclick="searchKeyword('{{ item.word }}')">
+                    <div class="word">{{ item.word }}</div>
+                    <div class="freq">{{ item.freq }}회</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function searchKeyword(word) {
+            const searchUrl = `https://www.yna.co.kr/search/index?query=${encodeURIComponent(word)}`;
+            window.open(searchUrl, '_blank');
+        }
+        
+        // Enter 키로 검색
+        document.querySelector('.search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.querySelector('.search-form').submit();
+            }
+        });
+    </script>
+</body>
+</html>
